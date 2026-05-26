@@ -1,0 +1,22 @@
+{
+  "name": "student-crm",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix frontend\" \"npm run dev --prefix worker\"",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:worker": "npm run dev --prefix worker",
+    "build": "npm run build --prefix frontend",
+    "build:worker": "npm run deploy --dry-run --prefix worker",
+    "seed": "node scripts/seed-users.mjs",
+    "deploy:worker": "npm run deploy --prefix worker",
+    "deploy:frontend": "npm run build --prefix frontend && npm run deploy --prefix frontend",
+    "deploy": "npm run deploy:worker && npm run deploy:frontend",
+    "setup:cloudflare-secrets": "node scripts/setup-cloudflare-secrets.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.106.2"
+  }
+}

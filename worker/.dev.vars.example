@@ -1,0 +1,4 @@
+SUPABASE_URL=https://wqkaqjkwxkgudvdgeigt.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_ANON_KEY=sb_publishable_your-key-here
+FRONTEND_URL=http://localhost:5173

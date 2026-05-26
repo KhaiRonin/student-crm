@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# Secrets
+**/.dev.vars
+frontend/.env
+worker/.dev.vars
+
+# Build / cache
+frontend/dist/
+worker/.wrangler/
+**/.vite/
+**/node_modules/.tmp/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
