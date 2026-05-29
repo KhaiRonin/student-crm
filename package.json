@@ -8,6 +8,7 @@
     "build": "npm run build --prefix frontend",
     "build:worker": "npm run deploy --dry-run --prefix worker",
     "seed": "node scripts/seed-users.mjs",
+    "daily:solution": "node scripts/daily-solution.mjs",
     "deploy:worker": "npm run deploy --prefix worker",
     "deploy:frontend": "npm run build --prefix frontend && npm run deploy --prefix frontend",
     "deploy": "npm run deploy:worker && npm run deploy:frontend",
