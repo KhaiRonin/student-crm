@@ -1,110 +1,207 @@
-# Full Stack Project: Student CRM + Chat + Deal Pipeline
+# Student CRM
 
-## Candidate Implementation
+My submission for the **SINC full stack developer competence test** — a small CRM for an education admissions team. Clients chat with the team; sales staff manage conversations and deals; managers oversee the pipeline and reassign work.
 
-This repository contains my solution for the SINC competence test.
-
-**Setup, env vars, migrations, seeds, demo users, and deployment:** see **[PROJECT_README.md](./PROJECT_README.md)** and **[DEPLOY.md](./DEPLOY.md)**
+**Live app:** https://student-crm-blz.pages.dev  
+**API:** https://student-crm-api.sinc-crm.workers.dev  
+**Repo:** https://github.com/KhaiRonin/student-crm
 
 ---
 
-## Test of Competence
+## What I built
 
-Please complete the project in this repo before continuing with the hiring process.
+| Role | Capabilities |
+| --- | --- |
+| **Client** | Sign up / log in, start conversations, send messages, view own deals |
+| **Sales** | Assign and reply to chats, create clients & deals, move deals through pipeline stages |
+| **Manager** | Full visibility, reassign conversations and deal owners, dashboard overview |
 
-- Position: Full stack developer
-- Repo: `sinc-dev/developer-test-of-competence`
-- Deadline: 1st June, 2026
-- Submit your completed work here: [Google Form](https://forms.gle/DngbHjuZyfX4b3kr9)
-- When you are done, book a meeting here: [Calendar booking](https://calendar.app.google/gaVmDsdiUvNngbcK8)
+**Included in the MVP**
 
-## How To Work
+- Supabase Auth with role-based profiles (`client`, `sales`, `manager`)
+- Realtime chat (Supabase Realtime + TanStack Query)
+- Deal pipeline board backed by Postgres (stage history recorded on every move)
+- Dashboard with live counts from the database
+- Backend role checks on every protected route (Hono middleware + service-layer guards)
+- Deployed frontend (Cloudflare Pages) and API (Cloudflare Workers)
 
-- Do not request write access to this repo.
-- Fork this repo or create your own public GitHub repo for your solution.
-- Build the project in your own repo.
-- Keep your commits readable so we can review your work.
-- Deploy the frontend and backend to Cloudflare.
-- Include the deployed app URL and Worker/API URL in your submitted README.
-- Be ready to explain your code during the meeting.
+---
 
-## AI Tools
+## Tech stack
 
-You may use AI tools to help you build this project.
+| Layer | Choice |
+| --- | --- |
+| Frontend | Vite, React 19, TypeScript, React Router, TanStack Query |
+| UI | Tailwind CSS v4, Radix primitives (shadcn-style components) |
+| API | Cloudflare Workers, Hono |
+| Data | Supabase Postgres, Auth, Realtime |
+| Deploy | Cloudflare Pages + Workers |
 
-Recommended:
+---
 
-- Codex
-- ChatGPT
-- Claude
-- Cursor
-- GitHub Copilot
-- v0
+## Architecture (short)
 
-AI usage is allowed, but you must understand the code you submit. During review, you may be asked to explain your architecture, database schema, API routes, auth flow, realtime implementation, ownership rules, pipeline logic, and important code decisions.
+```
+Browser (React SPA)
+    │  Supabase Auth (JWT)
+    ├──────────────────────────► Supabase Realtime (messages, deals)
+    │
+    └─ REST /api/* ────────────► Cloudflare Worker (Hono)
+                                      │
+                                      └─ Supabase (service role + user token verify)
+```
 
-## One-Week Scope
+- The **Worker** validates the Supabase JWT, loads the user profile, and enforces role rules before any mutation.
+- The **frontend** uses the publishable Supabase key for auth/realtime; business data goes through the Worker API.
+- **RLS policies** (`003_rls.sql`) restrict direct client access; the Worker uses the service role for authorized queries.
 
-This is intended to be completed in about one week with AI assistance. Focus on a working MVP first:
+---
 
-- Auth works.
-- Client can start a chat.
-- Sales user can assign and reply.
-- Sales user can create a client deal.
-- Deal has an owner and pipeline stage.
-- Manager can reassign conversations and deals.
-- Pipeline board shows real deal data.
-- UI is clean and usable.
-- Frontend and backend are deployed to Cloudflare.
+## Run locally
 
-Keep the implementation practical. Drag and drop, complex reporting, email, file upload, payments, and advanced notifications are optional or out of scope.
+### Prerequisites
 
-The form asks for:
+- Node.js 20+
+- A Supabase project
+- Cloudflare account (only for deploy)
 
-- Position
-- Full name
-- Email address
-- Short video demo, max 100 MB
+### 1. Database
 
-Build a small CRM for an education sales team. Clients can log in and chat. Sales users can manage chat conversations, create deals for clients, assign deal owners, and move deals through a pipeline.
+Run migrations in order against your Supabase SQL editor:
 
-## Target
+1. `supabase/migrations/001_schema.sql`
+2. `supabase/migrations/002_realtime.sql`
+3. `supabase/migrations/003_rls.sql`
 
-- Level: Full stack developer
-- Duration: 1 week
-- Goal: Prove they can design and deliver a small production-style app with auth, realtime chat, relational data, role permissions, and a pipeline UI
+### 2. Environment
 
-## Stack
+Copy examples and fill in your keys:
 
-- Vite
-- React
-- TypeScript
-- React Router
-- TanStack Query
-- shadcn/ui
-- Tailwind CSS
-- Cloudflare Workers
-- Hono
-- Supabase Auth
-- Supabase Postgres
-- Supabase Realtime
+```bash
+cp frontend/.env.example frontend/.env
+cp worker/.dev.vars.example worker/.dev.vars
+```
 
-## Core Demo Flow
+**Frontend** (`frontend/.env`):
 
-1. Client signs up or logs in.
-2. Client starts a chat.
-3. Sales rep assigns the conversation.
-4. Sales rep creates a deal for the client.
-5. Deal appears on a pipeline board.
-6. Sales rep moves the deal through stages.
-7. Manager reassigns the deal to another sales rep.
-8. Client page shows profile, conversations, deals, and activity.
+```env
+VITE_SUPABASE_URL=https://<project>.supabase.co
+VITE_SUPABASE_ANON_KEY=<publishable-or-anon-key>
+VITE_API_URL=
+```
 
-## Files
+Leave `VITE_API_URL` empty in dev — Vite proxies `/api` to the Worker.
 
-- [requirements.md](./requirements.md)
-- [architecture.md](./architecture.md)
-- [database.md](./database.md)
-- [api.md](./api.md)
-- [ui-wireframes.md](./ui-wireframes.md)
-- [evaluation.md](./evaluation.md)
+**Worker** (`worker/.dev.vars`):
+
+```env
+SUPABASE_URL=https://<project>.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+SUPABASE_ANON_KEY=<anon-key>
+FRONTEND_URL=http://localhost:5173
+```
+
+> If the legacy JWT anon key fails, use the Supabase **publishable key** (`sb_publishable_...`) in the frontend.
+
+### 3. Install & start
+
+```bash
+npm install
+npm install --prefix frontend
+npm install --prefix worker
+npm run dev
+```
+
+- App: http://localhost:5173  
+- API: http://localhost:8787  
+
+### 4. Seed demo users
+
+```powershell
+$env:SUPABASE_URL="https://<project>.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY="<service-role-key>"
+npm run seed
+```
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Client | `client@demo.local` | `Demo1234!` |
+| Sales | `sales@demo.local` | `Demo1234!` |
+| Manager | `manager@demo.local` | `Demo1234!` |
+
+Public signup creates **client** accounts only; sales and manager users come from the seed script.
+
+---
+
+## Deploy
+
+See **[DEPLOY.md](./DEPLOY.md)** for the full Cloudflare flow. Quick version:
+
+```bash
+npx wrangler login
+npm run setup:cloudflare-secrets
+npm run deploy:worker
+
+# set VITE_* env vars, then:
+npm run deploy:frontend
+
+# update FRONTEND_URL in worker/wrangler.jsonc to your Pages URL, then:
+npm run deploy:worker
+```
+
+---
+
+## Project layout
+
+```txt
+frontend/src/
+  features/auth/     Auth provider, protected routes
+  pages/             Login, dashboard, clients, conversations, pipeline, deals
+  components/        Layout shell, UI primitives
+worker/src/
+  routes/            REST handlers (clients, conversations, deals, dashboard)
+  middleware/        JWT + profile auth
+  services/          Role checks and business logic
+supabase/migrations/ Schema, realtime publication, RLS
+scripts/             Seed users, Cloudflare secret setup
+```
+
+---
+
+## API overview
+
+All protected routes require:
+
+```txt
+Authorization: Bearer <supabase_access_token>
+```
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/health` | Health check |
+| GET | `/api/me` | Current user profile |
+| GET/POST | `/api/clients` | List / create clients |
+| GET | `/api/clients/:id` | Client detail + deals + activity |
+| GET/POST | `/api/conversations` | List / start threads |
+| PATCH | `/api/conversations/:id/assign` | Assign or reassign owner |
+| POST | `/api/conversations/:id/messages` | Send message |
+| GET/POST | `/api/deals` | List / create deals |
+| PATCH | `/api/deals/:id/stage` | Move pipeline stage (writes history) |
+| PATCH | `/api/deals/:id/owner` | Reassign deal owner |
+| GET | `/api/dashboard` | Aggregated stats |
+
+Full contract from the original brief: [`api.md`](./api.md).
+
+---
+
+## Original test specification
+
+The employer brief files are kept in the repo for reference:
+
+- [`requirements.md`](./requirements.md) · [`architecture.md`](./architecture.md) · [`database.md`](./database.md) · [`api.md`](./api.md) · [`evaluation.md`](./evaluation.md)
+
+---
+
+## License
+
+MIT — built as a competence test submission.
