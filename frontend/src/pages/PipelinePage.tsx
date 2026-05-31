@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/apiClient';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { subscribeToTable } from '@/lib/realtime';
 import { PIPELINE_STAGES } from '@/lib/types';
 import { formatStage } from '@/lib/utils';
@@ -63,13 +64,9 @@ export function PipelinePage() {
   const deals = (dealsData as { deals: Array<any> } | undefined)?.deals ?? [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold">Pipeline</h2>
-          <p className="text-sm text-[var(--color-muted-foreground)]">Move deals through the sales funnel.</p>
-        </div>
-        <div className="flex gap-3">
+    <div className="space-y-8">
+      <PageHeader title="Pipeline" description="Move deals through each stage of the admissions funnel.">
+        <div className="flex flex-wrap gap-3">
           <Select value={ownerId} onValueChange={setOwnerId}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Owner" />
@@ -83,9 +80,14 @@ export function PipelinePage() {
               ))}
             </SelectContent>
           </Select>
-          <Input placeholder="Search deals..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-[220px]" />
+          <Input
+            placeholder="Search deals..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-[220px]"
+          />
         </div>
-      </div>
+      </PageHeader>
 
       {isError && <p className="text-sm text-[var(--color-destructive)]">{(error as Error).message}</p>}
 
@@ -129,17 +131,20 @@ export function PipelinePage() {
         {PIPELINE_STAGES.map((stage) => {
           const stageDeals = deals.filter((deal) => deal.stage === stage);
           return (
-            <Card key={stage} className="min-h-[420px]">
-              <CardHeader>
-                <CardTitle className="text-sm">{formatStage(stage)}</CardTitle>
+            <Card key={stage} className="min-h-[420px] bg-[var(--color-muted)]/30">
+              <CardHeader className="border-[var(--color-gold)]/30 bg-[var(--color-card)]">
+                <CardTitle className="text-base">{formatStage(stage)}</CardTitle>
+                <p className="text-xs font-normal normal-case tracking-normal text-[var(--color-muted-foreground)]">
+                  {stageDeals.length} deal{stageDeals.length !== 1 ? 's' : ''}
+                </p>
               </CardHeader>
               <CardContent className="space-y-3">
                 {stageDeals.length === 0 && (
                   <p className="text-xs text-[var(--color-muted-foreground)]">No deals</p>
                 )}
                 {stageDeals.map((deal) => (
-                  <div key={deal.id} className="rounded-md border p-3 text-sm">
-                    <Link to={`/deals/${deal.id}`} className="font-medium text-[var(--color-primary)]">
+                  <div key={deal.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-sm shadow-sm">
+                    <Link to={`/deals/${deal.id}`} className="font-medium text-[var(--color-primary)] hover:text-[var(--color-gold)]">
                       {deal.title}
                     </Link>
                     <p className="mt-1 text-[var(--color-muted-foreground)]">{deal.client?.full_name}</p>

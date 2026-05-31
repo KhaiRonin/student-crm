@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/apiClient';
 import { formatStage } from '@/lib/utils';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingScreen } from '@/components/ui/loading';
+import { StatCard } from '@/components/ui/stat-card';
 
 interface DashboardData {
   totals: {
@@ -24,63 +27,58 @@ export function DashboardPage() {
     queryFn: () => api.get<DashboardData>('/api/dashboard'),
   });
 
-  if (isLoading) return <p>Loading dashboard...</p>;
+  if (isLoading) return <LoadingScreen label="Loading dashboard..." />;
   if (error) return <p className="text-[var(--color-destructive)]">{(error as Error).message}</p>;
   if (!data) return null;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold">Dashboard</h2>
-        <p className="text-sm text-[var(--color-muted-foreground)]">Live totals from your CRM database.</p>
+    <div className="space-y-8">
+      <PageHeader
+        title="Dashboard"
+        description="Overview of conversations, pipeline health, and recent team activity."
+      />
+
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Open chats" value={data.totals.openChats} />
+        <StatCard label="Unassigned" value={data.totals.unassigned} hint="Awaiting assignment" />
+        <StatCard label="Active deals" value={data.totals.activeDeals} />
+        <StatCard label="Won deals" value={data.totals.wonDeals} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {[
-          ['Open Chats', data.totals.openChats],
-          ['Unassigned', data.totals.unassigned],
-          ['Active Deals', data.totals.activeDeals],
-          ['Won Deals', data.totals.wonDeals],
-        ].map(([label, value]) => (
-          <Card key={label}>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-[var(--color-muted-foreground)]">{label}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-semibold">{value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Conversations by Status</CardTitle>
+            <CardTitle>Conversations by status</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-1 pt-0">
             {Object.entries(data.conversationsByStatus).map(([status, count]) => (
-              <div key={status} className="flex items-center justify-between border-b py-2 text-sm last:border-0">
-                <span className="capitalize">{status}</span>
-                <span className="font-medium">{count}</span>
+              <div
+                key={status}
+                className="table-row-hover flex items-center justify-between rounded-md px-2 py-2.5 text-sm"
+              >
+                <span className="capitalize text-[var(--color-foreground)]">{status}</span>
+                <span className="font-semibold tabular-nums text-[var(--color-primary)]">{count}</span>
               </div>
             ))}
-            <div className="flex items-center justify-between py-2 text-sm font-medium">
+            <div className="mt-2 flex items-center justify-between rounded-md bg-[var(--color-accent)] px-2 py-2.5 text-sm font-medium">
               <span>Unassigned queue</span>
-              <span>{data.unassignedConversationCount}</span>
+              <span className="tabular-nums text-[var(--color-gold)]">{data.unassignedConversationCount}</span>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Deals by Stage</CardTitle>
+            <CardTitle>Deals by stage</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-1 pt-0">
             {Object.entries(data.dealsByStage).map(([stage, count]) => (
-              <div key={stage} className="flex items-center justify-between border-b py-2 text-sm last:border-0">
+              <div
+                key={stage}
+                className="table-row-hover flex items-center justify-between rounded-md px-2 py-2.5 text-sm"
+              >
                 <span>{formatStage(stage)}</span>
-                <span className="font-medium">{count}</span>
+                <span className="font-semibold tabular-nums">{count}</span>
               </div>
             ))}
           </CardContent>
@@ -88,13 +86,16 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Deals by Owner</CardTitle>
+            <CardTitle>Deals by owner</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-1 pt-0">
             {Object.entries(data.dealsByOwner).map(([ownerId, count]) => (
-              <div key={ownerId} className="flex items-center justify-between border-b py-2 text-sm last:border-0">
+              <div
+                key={ownerId}
+                className="table-row-hover flex items-center justify-between rounded-md px-2 py-2.5 text-sm"
+              >
                 <span>{ownerId === 'unassigned' ? 'Unassigned' : data.ownerNames[ownerId] ?? ownerId}</span>
-                <span className="font-medium">{count}</span>
+                <span className="font-semibold tabular-nums">{count}</span>
               </div>
             ))}
           </CardContent>
@@ -103,16 +104,19 @@ export function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent Activity</CardTitle>
+          <CardTitle>Recent activity</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-3 pt-0">
           {data.recentActivity.length === 0 && (
             <p className="text-sm text-[var(--color-muted-foreground)]">No activity yet.</p>
           )}
           {data.recentActivity.map((item, index) => (
-            <div key={`${item.createdAt}-${index}`} className="rounded-md border p-3 text-sm">
-              <p>{item.text}</p>
-              <p className="mt-1 text-[var(--color-muted-foreground)]">{item.actor}</p>
+            <div
+              key={`${item.createdAt}-${index}`}
+              className="rounded-lg border border-[var(--color-border)]/80 bg-[var(--color-background)] px-4 py-3"
+            >
+              <p className="text-sm">{item.text}</p>
+              <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">{item.actor}</p>
             </div>
           ))}
         </CardContent>

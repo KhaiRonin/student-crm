@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import { api } from '@/lib/apiClient';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { formatStage } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,14 +44,13 @@ export function ClientsPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold">Clients</h2>
-          <p className="text-sm text-[var(--color-muted-foreground)]">Manage student leads and client records.</p>
-        </div>
-        <Button onClick={() => setShowForm((value) => !value)}>New Client</Button>
-      </div>
+    <div className="space-y-8">
+      <PageHeader title="Clients" description="Manage student leads and track their enrollment journey.">
+        <Button onClick={() => setShowForm((value) => !value)} className="gap-2">
+          <Plus className="h-4 w-4" />
+          New Client
+        </Button>
+      </PageHeader>
 
       <Input
         placeholder="Search clients..."
@@ -85,12 +86,12 @@ export function ClientsPage() {
       <Card>
         <CardContent className="p-0">
           <table className="w-full text-left text-sm">
-            <thead className="border-b bg-[var(--color-muted)]/40">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Target Country</th>
-                <th className="px-4 py-3">Active Deal</th>
+            <thead>
+              <tr className="border-b border-[var(--color-border)] bg-[var(--color-muted)]/50">
+                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]">Name</th>
+                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]">Email</th>
+                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]">Target</th>
+                <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]">Active deal</th>
               </tr>
             </thead>
             <tbody>
@@ -104,15 +105,15 @@ export function ClientsPage() {
               {(data?.clients ?? []).map((client) => {
                 const activeDeal = client.deals?.find((deal) => deal.stage !== 'won' && deal.stage !== 'lost');
                 return (
-                  <tr key={client.id} className="border-b last:border-0">
-                    <td className="px-4 py-3">
-                      <Link className="font-medium text-[var(--color-primary)]" to={`/clients/${client.id}`}>
+                  <tr key={client.id} className="table-row-hover border-b border-[var(--color-border)]/60 last:border-0">
+                    <td className="px-5 py-4">
+                      <Link className="font-medium text-[var(--color-primary)] hover:text-[var(--color-gold)]" to={`/clients/${client.id}`}>
                         {client.full_name}
                       </Link>
                     </td>
-                    <td className="px-4 py-3">{client.email}</td>
-                    <td className="px-4 py-3">{client.target_country ?? '-'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">{client.email}</td>
+                    <td className="px-5 py-4">{client.target_country ?? '—'}</td>
+                    <td className="px-5 py-4 text-[var(--color-muted-foreground)]">
                       {activeDeal ? `${activeDeal.title} (${formatStage(activeDeal.stage)})` : 'No active deal'}
                     </td>
                   </tr>

@@ -4,20 +4,23 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:opacity-90',
-        secondary: 'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)] hover:opacity-90',
-        outline: 'border border-[var(--color-border)] bg-transparent hover:bg-[var(--color-accent)]',
-        ghost: 'hover:bg-[var(--color-accent)]',
+        default:
+          'bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-sm hover:bg-[#243656]',
+        secondary:
+          'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)] hover:bg-[#e4e9f0]',
+        outline:
+          'border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-gold)] hover:bg-[var(--color-accent)]',
+        ghost: 'hover:bg-[var(--color-accent)] text-[var(--color-foreground)]',
         destructive: 'bg-[var(--color-destructive)] text-white hover:opacity-90',
       },
       size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-md px-8',
+        default: 'h-10 px-5 py-2',
+        sm: 'h-8 rounded-md px-3.5 text-xs',
+        lg: 'h-11 rounded-lg px-8 text-[15px]',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

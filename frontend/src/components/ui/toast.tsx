@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
 
 interface Toast {
   id: number;
@@ -28,15 +29,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2">
         {toasts.map((entry) => (
           <div
             key={entry.id}
-            className={`rounded-md px-4 py-3 text-sm shadow-lg ${
+            className={cn(
+              'rounded-lg px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-sm',
               entry.variant === 'error'
                 ? 'bg-[var(--color-destructive)] text-white'
-                : 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
-            }`}
+                : 'border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-primary)]',
+            )}
           >
             {entry.message}
           </div>

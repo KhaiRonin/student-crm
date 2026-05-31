@@ -6,7 +6,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       type={type}
       className={cn(
-        'flex h-10 w-full rounded-md border border-[var(--color-input)] bg-white px-3 py-2 text-sm outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]',
+        'flex h-10 w-full rounded-lg border border-[var(--color-input)] bg-[var(--color-card)] px-3.5 py-2 text-sm shadow-sm transition-colors outline-none placeholder:text-[var(--color-muted-foreground)]/70 focus-visible:border-[var(--color-gold)] focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]/20',
         className,
       )}
       ref={ref}
@@ -22,7 +22,7 @@ export const Textarea = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <textarea
     className={cn(
-      'flex min-h-[80px] w-full rounded-md border border-[var(--color-input)] bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]',
+      'flex min-h-[88px] w-full rounded-lg border border-[var(--color-input)] bg-[var(--color-card)] px-3.5 py-2.5 text-sm shadow-sm transition-colors outline-none placeholder:text-[var(--color-muted-foreground)]/70 focus-visible:border-[var(--color-gold)] focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]/20',
       className,
     )}
     ref={ref}
@@ -32,5 +32,8 @@ export const Textarea = React.forwardRef<
 Textarea.displayName = 'Textarea';
 
 export const Label = ({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) => (
-  <label className={cn('text-sm font-medium leading-none', className)} {...props} />
+  <label
+    className={cn('text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]', className)}
+    {...props}
+  />
 );

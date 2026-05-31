@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { api } from '@/lib/apiClient';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { subscribeToTable } from '@/lib/realtime';
 import { formatDate } from '@/lib/utils';
 import { useToast } from '@/components/ui/toast';
@@ -109,11 +110,11 @@ export function ConversationsPage() {
   const detail = detailData as { thread: any; messages: Array<any> } | undefined;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold">Conversations</h2>
-        <p className="text-sm text-[var(--color-muted-foreground)]">Realtime chat queue and workspace.</p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        title="Conversations"
+        description="Realtime chat queue — assign, reply, and manage conversation status."
+      />
 
       {profile?.role === 'client' && (
         <Card>
@@ -158,7 +159,7 @@ export function ConversationsPage() {
               <Link
                 key={thread.id}
                 to={`/conversations/${thread.id}`}
-                className={`block rounded-md border p-3 text-sm ${threadId === thread.id ? 'border-[var(--color-primary)] bg-[var(--color-accent)]' : ''}`}
+                className={`block rounded-lg border p-3.5 text-sm transition-all ${threadId === thread.id ? 'border-[var(--color-gold)] bg-[var(--color-gold-soft)]/40 shadow-sm' : 'border-[var(--color-border)] hover:border-[var(--color-gold)]/50'}`}
               >
                 <div className="font-medium">{thread.subject}</div>
                 <div className="mt-1 text-[var(--color-muted-foreground)]">

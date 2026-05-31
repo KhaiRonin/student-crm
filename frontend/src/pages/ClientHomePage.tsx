@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { api } from '@/lib/apiClient';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { formatStage } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,13 +74,11 @@ export function ClientHomePage() {
   const activeDeal = deals.find((deal) => deal.stage !== 'won' && deal.stage !== 'lost');
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold">My Profile</h2>
-        <p className="text-sm text-[var(--color-muted-foreground)]">
-          {client.full_name} · {client.email} · Target: {client.target_country ?? '-'}
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        title="My Profile"
+        description={`${client.full_name} · ${client.email} · Target: ${client.target_country ?? '—'}`}
+      />
 
       <Card>
         <CardHeader>

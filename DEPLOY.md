@@ -43,7 +43,7 @@ npm run deploy:worker
 ```
 
 Deploy sonrası terminalde Worker URL görünür, örn:
-`https://student-crm-api.<subdomain>.workers.dev`
+`https://student-crm-api.sinc-crm.workers.dev`
 
 `worker/wrangler.jsonc` içinde `FRONTEND_URL` değerini Pages URL'in ile güncelle (4. adımdan sonra).
 
@@ -56,11 +56,11 @@ Build env değişkenlerini **PowerShell oturumunda** set et (gerçek değerlerin
 ```powershell
 $env:VITE_SUPABASE_URL="https://wqkaqjkwxkgudvdgeigt.supabase.co"
 $env:VITE_SUPABASE_ANON_KEY="sb_publishable_..."
-$env:VITE_API_URL="https://student-crm-api.<subdomain>.workers.dev"
+$env:VITE_API_URL="https://student-crm-api.sinc-crm.workers.dev"
 npm run deploy:frontend
 ```
 
-Pages URL örn: `https://student-crm.pages.dev`
+Pages URL: `https://student-crm-blz.pages.dev`
 
 Sonra `worker/wrangler.jsonc` → `FRONTEND_URL` = Pages URL, tekrar:
 

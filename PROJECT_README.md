@@ -4,8 +4,8 @@ SINC full stack developer competence test implementation: Student CRM with auth,
 
 ## Deployed URLs
 
-- Frontend (Cloudflare Pages): `TBD` — see [DEPLOY.md](./DEPLOY.md)
-- API (Cloudflare Worker): `TBD` — see [DEPLOY.md](./DEPLOY.md)
+- Frontend (Cloudflare Pages): https://student-crm-blz.pages.dev
+- API (Cloudflare Worker): https://student-crm-api.sinc-crm.workers.dev
 
 Quick deploy after `wrangler login`:
 
